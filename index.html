@@ -68,9 +68,9 @@ const starterWords = [
 ["선택하다","ရွေးချယ်သည်","자신에게 맞는 방법을 선택하세요.","ကိုယ့်အတွက် သင့်တော်တဲ့ နည်းလမ်းကို ရွေးချယ်ပါ။"],
 ["달성하다","အောင်မြင်စွာ ရရှိသည်၊ ပန်းတိုင်ပြည့်မီသည်","꾸준히 노력해서 목표를 달성했다.","မှန်မှန်ကြိုးစားပြီး ပန်းတိုင်ကို အောင်မြင်စွာ ရောက်ရှိခဲ့တယ်။"]
 ];
+const $=id=>document.getElementById(id); const key=w=>w[0];
 let words = starterWords; let availableWords=starterWords; let archiveDays=[]; let currentDay=null; let studyLimit=Number(localStorage.getItem('topikVocabStudyLimit')||40); if(![20,40].includes(studyLimit))studyLimit=40; $('dailyLimit').value=String(studyLimit);
 let marks = JSON.parse(localStorage.getItem('topikVocabMarks')||'{}'); let idx=0, quiz=[], qi=0, score=0, answered=false;
-const $=id=>document.getElementById(id); const key=w=>w[0];
 function save(){localStorage.setItem('topikVocabMarks',JSON.stringify(marks));updateStats();}
 function applyStudyLimit(){words=availableWords.slice(0,studyLimit);idx=0;$('dailyHeading').textContent=(currentDay?'Day '+currentDay+' · ':'')+words.length+' of '+availableWords.length+' words';$('wordBankHeading').textContent=(currentDay?'DAY '+currentDay+' · ':'')+'STUDYING '+words.length+' WORDS';showCard();updateStats();renderWords();startQuiz();}
 $('dailyLimit').onchange=e=>{studyLimit=Number(e.target.value);localStorage.setItem('topikVocabStudyLimit',String(studyLimit));applyStudyLimit();};
