@@ -11,7 +11,7 @@ main{padding:20px 0 54px}.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 
 @media(max-width:560px){.panel{padding:16px}.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.word{grid-template-columns:1fr}.word .translation{text-align:left}.searchrow{grid-template-columns:1fr}.hero{padding-top:22px}}
 </style></head>
 <body>
-<header class="hero"><div class="wrap"><div class="topline"><span class="eyebrow">YOUR DAILY KOREAN STUDY SPACE</span><span class="pill">한국어 → မြန်မာဘာသာ</span></div><h1>TOPIK Vocab Lab</h1><p>Build your TOPIK II vocabulary, 40 words at a time.</p><p class="sub">Flashcards · Burmese meanings · Real examples · Quizzes · Progress tracking</p><div style="margin-top:16px"><button id="installApp" class="install-button" type="button">＋ Install TOPIK Vocab Lab</button><span id="installStatus" class="sub" style="display:block;margin-top:7px" aria-live="polite">Add the app icon to your home screen.</span></div></div></header>
+<header class="hero"><div class="wrap"><div class="topline"><span class="eyebrow">YOUR DAILY KOREAN STUDY SPACE</span><span class="pill">한국어 → မြန်မာဘာသာ</span></div><h1>TOPIK Vocab Lab</h1><p>Build your TOPIK II vocabulary, 40 words at a time.</p><p class="sub">Flashcards · Burmese meanings · Real examples · Quizzes · Progress tracking</p></div></header>
 <main class="wrap">
 <nav class="tabs" aria-label="Main sections"><button class="tab active" data-tab="study">Study</button><button class="tab" data-tab="quiz">Quiz</button><button class="tab" data-tab="words">Word bank</button><button class="tab" data-tab="past">Past vocabulary</button><button class="tab" data-tab="progress">My progress</button></nav>
 <section id="study" class="view">
@@ -94,20 +94,6 @@ $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let 
 function renderArchive(){const host=$('archiveList');host.innerHTML='';if(!archiveDays.length){host.innerHTML='<div class="empty">No past vocabulary sets found yet.</div>';return;}archiveDays.slice().sort((a,b)=>b.day-a.day).forEach(day=>{const card=document.createElement('div');card.className='word';const info=document.createElement('div');const title=document.createElement('b');title.textContent='Day '+day.day;const meta=document.createElement('div');meta.innerHTML='<small></small>';meta.firstChild.textContent=(day.date||'')+' · '+(Array.isArray(day.words)?day.words.length:0)+' words';info.append(title,meta);const btn=document.createElement('button');btn.className='primary';btn.textContent=currentDay===day.day?'Currently studying':'Study this day';btn.onclick=()=>loadArchiveDay(day.day);card.append(info,btn);host.append(card);});}
 function loadArchiveDay(dayNo){const day=archiveDays.find(d=>d.day===dayNo);if(!day||!Array.isArray(day.words))return;words=day.words;currentDay=day.day;idx=0;$('dailyHeading').textContent='Day '+day.day+' · '+words.length+' TOPIK II words';$('wordBankHeading').textContent='DAY '+day.day+' · ALL '+words.length+' WORDS';$('todayDate').textContent=day.date||'';showCard();updateStats();renderWords();startQuiz();renderArchive();tab('study');}
 async function loadDailySet(){try{const [dailyResponse,historyResponse]=await Promise.all([fetch('./daily.json?date='+Date.now(),{cache:'no-store'}),fetch('./history.json?date='+Date.now(),{cache:'no-store'})]);if(historyResponse.ok){const history=await historyResponse.json();archiveDays=Array.isArray(history.days)?history.days:[];}if(dailyResponse.ok){const data=await dailyResponse.json();if(Array.isArray(data.words)&&data.words.length>0){words=data.words;currentDay=data.day||null;$('dailyHeading').textContent=(currentDay?'Day '+currentDay+' · ':'')+words.length+' essential TOPIK II words';$('wordBankHeading').textContent=(currentDay?'DAY '+currentDay+' · ':'')+'ALL '+words.length+' WORDS';$('todayDate').textContent=data.date||'';}}}catch(e){console.warn('Daily feed unavailable; using built-in starter set.',e);}showCard();updateStats();renderWords();renderArchive();startQuiz();}
-let deferredInstallPrompt=null;
-const installButton=$('installApp'),installStatus=$('installStatus');
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installStatus.textContent='Ready to install on this device.';});
-installButton.addEventListener('click',async()=>{
- if(deferredInstallPrompt){
-  deferredInstallPrompt.prompt();
-  const choice=await deferredInstallPrompt.userChoice;
-  installStatus.textContent=choice.outcome==='accepted'?'Installation accepted. Look for TOPIK Vocab Lab on your home screen.':'Installation was cancelled. You can install it later.';
-  deferredInstallPrompt=null;
- }else{
-  installStatus.textContent='In Chrome: tap ⋮ → Add to Home screen (or Install app). In Samsung Internet: tap ☰ → Add page to → Home screen. If unavailable, open this page in Chrome and let it finish loading.';
- }
-});
-window.addEventListener('appinstalled',()=>{installStatus.textContent='TOPIK Vocab Lab has been installed!';installButton.textContent='✓ App installed';installButton.disabled=true;});
 loadDailySet();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('App offline support unavailable',err)));}
 </script></body></html>
