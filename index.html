@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d35">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d35"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TOPIK Vocab">
 <title>TOPIK Vocab Lab — Korean to Burmese</title>
 <style>
 :root{--bg:#f4f6fb;--paper:#fff;--ink:#17243a;--muted:#718096;--line:#e4e9f2;--navy:#142544;--blue:#4267a7;--mint:#dff5e9;--green:#18794e;--rose:#fff0ef;--red:#b54747;--gold:#fff4d8;--shadow:0 12px 35px rgba(24,43,73,.07)}
@@ -95,4 +95,5 @@ function renderArchive(){const host=$('archiveList');host.innerHTML='';if(!archi
 function loadArchiveDay(dayNo){const day=archiveDays.find(d=>d.day===dayNo);if(!day||!Array.isArray(day.words))return;words=day.words;currentDay=day.day;idx=0;$('dailyHeading').textContent='Day '+day.day+' · '+words.length+' TOPIK II words';$('wordBankHeading').textContent='DAY '+day.day+' · ALL '+words.length+' WORDS';$('todayDate').textContent=day.date||'';showCard();updateStats();renderWords();startQuiz();renderArchive();tab('study');}
 async function loadDailySet(){try{const [dailyResponse,historyResponse]=await Promise.all([fetch('./daily.json?date='+Date.now(),{cache:'no-store'}),fetch('./history.json?date='+Date.now(),{cache:'no-store'})]);if(historyResponse.ok){const history=await historyResponse.json();archiveDays=Array.isArray(history.days)?history.days:[];}if(dailyResponse.ok){const data=await dailyResponse.json();if(Array.isArray(data.words)&&data.words.length>0){words=data.words;currentDay=data.day||null;$('dailyHeading').textContent=(currentDay?'Day '+currentDay+' · ':'')+words.length+' essential TOPIK II words';$('wordBankHeading').textContent=(currentDay?'DAY '+currentDay+' · ':'')+'ALL '+words.length+' WORDS';$('todayDate').textContent=data.date||'';}}}catch(e){console.warn('Daily feed unavailable; using built-in starter set.',e);}showCard();updateStats();renderWords();renderArchive();startQuiz();}
 loadDailySet();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('App offline support unavailable',err)));}
 </script></body></html>
